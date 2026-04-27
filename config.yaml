@@ -1,0 +1,90 @@
+# Memory Notifier Configuration
+# Author: Hadi Cahyadi
+# Repository: github.com/cumulus13/memory_notification
+
+app:
+  name: "Memory Notifier"
+  version: "2.0.0"
+  debug: false
+
+growl:
+  # Growl server settings
+  host: "localhost"
+  port: 23053
+  # Icon mode: binary, dataurl, fileurl, httpurl
+  icon_mode: "binary"
+  # Custom icon path (overrides default memon.png)
+  icon_path: ""
+  # Timeout in seconds
+  timeout: 10
+
+# Memory threshold monitoring (optional)
+memory_threshold:
+  # Enable threshold monitoring after cleanup
+  enabled: false
+  # Minimum available memory percentage threshold
+  # If available memory is below this, send warning notification
+  available_min_percent: 20
+  # Maximum used memory percentage threshold
+  # If used memory exceeds this, send warning notification  
+  used_max_percent: 80
+  # Check interval in seconds for continuous monitoring (0 = one-time check)
+  check_interval: 0
+  # Maximum retry attempts if threshold not met
+  max_retries: 3
+  # Delay between retries in seconds
+  retry_delay: 30
+
+# Cleanup actions after memory check
+cleanup_actions:
+  # Commands to execute in order
+  commands:
+    - "cleanmem.exe"
+  # Additional commands that can be customized
+  # Examples:
+  # - "ipconfig /flushdns"
+  # - "taskkill /f /im chrome.exe"  # Force close Chrome if memory critical
+  
+# Custom actions based on memory conditions
+actions:
+  # Actions triggered on specific conditions
+  on_memory_critical:
+    # When available memory drops below this percentage
+    available_below: 10
+    # Commands to run
+    commands:
+      - "taskkill /f /im chrome.exe"
+      - "taskkill /f /im firefox.exe"
+    # Notification settings
+    notification:
+      title: "CRITICAL: Memory Shortage!"
+      priority: 2
+      sticky: true
+  
+  on_memory_low:
+    available_below: 20
+    commands:
+      - "cleanmem.exe"
+    notification:
+      title: "Low Memory Warning"
+      priority: 1
+      sticky: false
+  
+  on_memory_ok:
+    available_above: 50
+    commands: []
+    notification:
+      title: "Memory Status Good"
+      priority: -1
+      sticky: false
+
+# Logging configuration
+logging:
+  # Log file path (empty = stdout only)
+  file: "memory_notifier.log"
+  # Log level: debug, info, warn, error
+  level: "info"
+  # Maximum log file size in MB
+  max_size: 10
+  # Maximum number of old log files to retain
+  max_backups: 5
